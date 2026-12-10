@@ -5,7 +5,13 @@ How to use this template:
 1. Click "Use this template" > "Create a new repository" on GitHub.
 2. Replace the title above with the project title, every UPPERCASE placeholder, and "geo-project-template" with the new repository name (Colab badge, "Reproduce it" section and the REPO variable in notebooks/01_analysis.ipynb).
 3. Replace outputs/maps/preview.png with the main map of the project (src/maps.py > plot_aoi_map).
-4. Delete this comment block.
+4. Keep the standard sections of every portfolio README:
+   - one bold sentence that gives the answer, not the topic;
+   - "How it works": a Mermaid diagram of the real pipeline (GitHub renders it);
+   - "Demo": a short GIF (under 10 s and 5 MB) of the tool running or of the result changing over time; remove the section if neither exists;
+   - "Results" with a "How well it works" table that shows the misses, not only the hits;
+   - "Limitations and data quality" with the CRS used and what is known to be missing.
+5. Delete this comment block.
 -->
 
 ![Main result](outputs/maps/preview.png)
@@ -18,6 +24,23 @@ How to use this template:
 ## Question
 
 What does this project try to answer, and why does it matter for carbon projects or forest monitoring?
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Public data<br/>boundary, imagery, tables] --> B[CRS check<br/>every layer]
+    B --> C[Reproject to a<br/>metric or equal-area CRS]
+    C --> D[Analysis]
+    D --> E[Validation against<br/>an independent source]
+    E --> F[Maps, tables<br/>and this README]
+```
+
+## Demo
+
+<!-- ![Demo](outputs/maps/demo.gif) -->
+
+A short animation (`outputs/maps/demo.gif`) of the tool running or of the result over time. Delete this section if the project has neither.
 
 ## Study area
 
@@ -43,6 +66,12 @@ Raw data is not stored in this repository. `notebooks/01_analysis.ipynb` downloa
 ## Results
 
 Main numbers, the main map and a short interpretation.
+
+**How well it works.** Compare the result with an independent reference and report the misses as well as the hits.
+
+| Check | Reference | Agreement | Misses |
+|---|---|---|---|
+| Example: area of the boundary | Official register | 99.9 % | 130 ha more than declared |
 
 ## Limitations and data quality
 
