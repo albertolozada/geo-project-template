@@ -107,10 +107,10 @@ To draw only the location map, without Jupyter: `python examples/make_location_m
 
 ```
 ├── data/            raw and processed data (not versioned, see data/README.md)
-├── examples/        small scripts that run without Jupyter (location map, figure sheets)
+├── examples/        small scripts that run without Jupyter (location map, figure sheets, report)
 ├── notebooks/       analysis notebooks, numbered in execution order
 ├── outputs/maps/    maps and figures used in this README
-├── src/             reusable functions (CRS checks, location map, figure sheets)
+├── src/             reusable functions (CRS checks, location map, figure sheets, PDF report)
 └── environment.yml  Python environment
 ```
 
@@ -132,8 +132,13 @@ Functions in `src/` that every project made from this template can reuse.
 | `geo_checks.py` | `check_crs`, `to_metric`, `area_ha` | Describe the CRS and geometry problems of a layer, reproject to a metric CRS, and refuse to measure areas in degrees |
 | `maps.py` | `plot_aoi_map` | Location map over a web basemap with scale bar, north arrow, CRS and attribution |
 | `figures.py` | `make_sheets`, `unit_sheet` | One figure per stratum or period with a fixed layout: map with locator, key figures and the value over the periods against the median of all units |
+| `report.py` | `build_report` | PDF report from a list of blocks (heading, text, figure, table, page break) with the same header, footer, fonts and "Page X of Y" numbering in every project; table rows can be highlighted, for example those that failed a check |
 
 `make_sheets` gives every sheet the same chart limits and the same colours, so two sheets can be compared side by side. `python examples/make_sheets.py` writes six demo sheets to `outputs/figures/`:
 
 ![Example sheet](docs/img/sheet_example.png)
+
+`python examples/make_report.py` builds `outputs/reports/example_report.pdf` from the same demo data: a table of declared vs. mapped areas with the rows to review highlighted, followed by the sheet of each stratum. The style (page size, margins, colours, fonts, author in the PDF metadata) lives in `ReportStyle`, so every report of the portfolio looks the same.
+
+![First page of the example report](docs/img/report_example.png)
 

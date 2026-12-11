@@ -16,5 +16,6 @@ dependencies:
   - contextily
   - folium
   - pystac-client
+  - reportlab
   - jupyterlab
   - pip
