@@ -56,6 +56,14 @@ A short animation (`outputs/maps/demo.gif`) of the tool running or of the result
 
 Raw data is not stored in this repository. `notebooks/01_analysis.ipynb` downloads it or explains how to get it (see [`data/README.md`](data/README.md)).
 
+**Basemaps.** `plot_aoi_map()` in `src/maps.py` draws the area over web tiles that need no API key, and prints the attribution on the map. Do not remove it.
+
+| Preset | Provider | Terms |
+|---|---|---|
+| `satellite` | Esri World Imagery | Esri terms of use; keep the on-map attribution |
+| `light` | Esri World Light Gray Canvas | Esri terms of use; keep the on-map attribution |
+| `osm` | OpenStreetMap standard tiles | OSM Tile Usage Policy: light use only, no bulk download |
+
 ## Method
 
 1. Load the layers and **check the CRS of every layer**.
@@ -93,10 +101,13 @@ conda activate geo-project
 jupyter lab notebooks/01_analysis.ipynb
 ```
 
+To draw only the location map, without Jupyter: `python examples/make_location_map.py` (writes `outputs/maps/location_map_satellite.png` and `location_map_light.png`; downloaded tiles are kept in `.tile_cache/`).
+
 ## Repository structure
 
 ```
 ├── data/            raw and processed data (not versioned, see data/README.md)
+├── examples/        small scripts that run without Jupyter (location map)
 ├── notebooks/       analysis notebooks, numbered in execution order
 ├── outputs/maps/    maps and figures used in this README
 ├── src/             reusable functions (CRS checks, helpers)

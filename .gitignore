@@ -17,6 +17,7 @@ __pycache__/
 .ipynb_checkpoints/
 .venv/
 .env
+.tile_cache/
 
 # OS
 .DS_Store
