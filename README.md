@@ -111,7 +111,8 @@ To draw only the location map, without Jupyter: `python examples/make_location_m
 ├── notebooks/       analysis notebooks, numbered in execution order
 ├── docs/            template guides (export resolution) and example images
 ├── outputs/maps/    maps and figures used in this README
-├── src/             reusable functions (CRS checks, location map, figure sheets, PDF report, export)
+├── src/             reusable functions (CRS checks, location map, figure sheets, PDF report, export, tiles)
+├── tests/           checks of the reusable functions (pytest)
 └── environment.yml  Python environment
 ```
 
@@ -135,6 +136,7 @@ Functions in `src/` that every project made from this template can reuse.
 | `figures.py` | `make_sheets`, `unit_sheet` | One figure per stratum or period with a fixed layout: map with locator, key figures and the value over the periods against the median of all units |
 | `report.py` | `build_report` | PDF report from a list of blocks (heading, text, figure, table, page break) with the same header, footer, fonts and "Page X of Y" numbering in every project; table rows can be highlighted, for example those that failed a check |
 | `export.py` | `figsize`, `save_figure`, `pixels` | Draw a figure at its final width in mm and save it at the DPI of its destination (print 300, report 200, web 110, email 96), so labels keep their size on paper; see [docs/export.md](docs/export.md) |
+| `tiles.py` | `process_tiled`, `polygonize_tiled`, `iter_windows`, `tile_grid` | Process a raster too big for memory window by window, keeping each window's transform: a margin of `overlap` pixels for neighbourhood filters, and polygons cut at tile edges merged back |
 
 `make_sheets` gives every sheet the same chart limits and the same colours, so two sheets can be compared side by side. `python examples/make_sheets.py` writes six demo sheets to `outputs/figures/`:
 
@@ -143,4 +145,15 @@ Functions in `src/` that every project made from this template can reuse.
 `python examples/make_report.py` builds `outputs/reports/example_report.pdf` from the same demo data: a table of declared vs. mapped areas with the rows to review highlighted, followed by the sheet of each stratum. The style (page size, margins, colours, fonts, author in the PDF metadata) lives in `ReportStyle`, so every report of the portfolio looks the same.
 
 ![First page of the example report](docs/img/report_example.png)
+
+`tests/test_tiles.py` checks that tiling does not change the result, on a 1300 x 1100 synthetic class map cut into 30 tiles of 256 pixels:
+
+| Check | Whole raster | Tiled |
+|---|---|---|
+| 5 x 5 majority filter, no overlap | reference | 599 pixels differ along the tile edges |
+| Same filter, overlap of 1 pixel | reference | 104 pixels differ |
+| Same filter, overlap of 2 pixels (the filter radius) | reference | identical |
+| Polygons by class | 494 | 916 pieces before merging, 494 after, same area per class |
+
+Run the checks with `python -m pytest tests`.
 

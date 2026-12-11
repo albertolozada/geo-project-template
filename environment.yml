@@ -17,5 +17,7 @@ dependencies:
   - folium
   - pystac-client
   - reportlab
+  - scipy
+  - pytest
   - jupyterlab
   - pip
