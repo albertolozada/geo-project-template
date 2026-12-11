@@ -4,14 +4,14 @@
 How to use this template:
 1. Click "Use this template" > "Create a new repository" on GitHub.
 2. Replace the title above with the project title, every UPPERCASE placeholder, and "geo-project-template" with the new repository name (Colab badge, "Reproduce it" section and the REPO variable in notebooks/01_analysis.ipynb).
-3. Replace outputs/maps/preview.png with the main map of the project (src/maps.py > plot_aoi_map).
+3. Replace outputs/maps/preview.png with the main map of the project (src/maps.py > plot_aoi_map). When the project has several strata or periods, make one figure per unit with src/figures.py > make_sheets, so every figure has the same layout and the same scales.
 4. Keep the standard sections of every portfolio README:
    - one bold sentence that gives the answer, not the topic;
    - "How it works": a Mermaid diagram of the real pipeline (GitHub renders it);
    - "Demo": a short GIF (under 10 s and 5 MB) of the tool running or of the result changing over time; remove the section if neither exists;
    - "Results" with a "How well it works" table that shows the misses, not only the hits;
    - "Limitations and data quality" with the CRS used and what is known to be missing.
-5. Delete this comment block.
+5. Delete this comment block and the "Template toolkit" section at the end.
 -->
 
 ![Main result](outputs/maps/preview.png)
@@ -107,10 +107,10 @@ To draw only the location map, without Jupyter: `python examples/make_location_m
 
 ```
 ├── data/            raw and processed data (not versioned, see data/README.md)
-├── examples/        small scripts that run without Jupyter (location map)
+├── examples/        small scripts that run without Jupyter (location map, figure sheets)
 ├── notebooks/       analysis notebooks, numbered in execution order
 ├── outputs/maps/    maps and figures used in this README
-├── src/             reusable functions (CRS checks, helpers)
+├── src/             reusable functions (CRS checks, location map, figure sheets)
 └── environment.yml  Python environment
 ```
 
@@ -122,3 +122,18 @@ Portfolio: [albertolozada.github.io](https://albertolozada.github.io) · [Linked
 ## Licence
 
 Code under the [MIT License](LICENSE). Data keeps the licence of its original source.
+
+## Template toolkit
+
+Functions in `src/` that every project made from this template can reuse.
+
+| Module | Function | What it does |
+|---|---|---|
+| `geo_checks.py` | `check_crs`, `to_metric`, `area_ha` | Describe the CRS and geometry problems of a layer, reproject to a metric CRS, and refuse to measure areas in degrees |
+| `maps.py` | `plot_aoi_map` | Location map over a web basemap with scale bar, north arrow, CRS and attribution |
+| `figures.py` | `make_sheets`, `unit_sheet` | One figure per stratum or period with a fixed layout: map with locator, key figures and the value over the periods against the median of all units |
+
+`make_sheets` gives every sheet the same chart limits and the same colours, so two sheets can be compared side by side. `python examples/make_sheets.py` writes six demo sheets to `outputs/figures/`:
+
+![Example sheet](docs/img/sheet_example.png)
+
