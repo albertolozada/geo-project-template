@@ -111,7 +111,7 @@ To draw only the location map, without Jupyter: `python examples/make_location_m
 ├── notebooks/       analysis notebooks, numbered in execution order
 ├── docs/            template guides (export resolution) and example images
 ├── outputs/maps/    maps and figures used in this README
-├── src/             reusable functions (CRS checks, location map, figure sheets, PDF report, export, tiles)
+├── src/             reusable functions (CRS checks, location map, figure sheets, PDF report, export, tiles, cache)
 ├── tests/           checks of the reusable functions (pytest)
 └── environment.yml  Python environment
 ```
@@ -137,6 +137,7 @@ Functions in `src/` that every project made from this template can reuse.
 | `report.py` | `build_report` | PDF report from a list of blocks (heading, text, figure, table, page break) with the same header, footer, fonts and "Page X of Y" numbering in every project; table rows can be highlighted, for example those that failed a check |
 | `export.py` | `figsize`, `save_figure`, `pixels` | Draw a figure at its final width in mm and save it at the DPI of its destination (print 300, report 200, web 110, email 96), so labels keep their size on paper; see [docs/export.md](docs/export.md) |
 | `tiles.py` | `process_tiled`, `polygonize_tiled`, `iter_windows`, `tile_grid` | Process a raster too big for memory window by window, keeping each window's transform: a margin of `overlap` pixels for neighbourhood filters, and polygons cut at tile edges merged back |
+| `cache.py` | `light_layer`, `cached_layer` | Keep only the columns a map needs and simplify geometry in metres without opening gaps or overlaps between neighbours; save the result as GeoParquet with a manifest and reuse it until an input file or a parameter changes |
 
 `make_sheets` gives every sheet the same chart limits and the same colours, so two sheets can be compared side by side. `python examples/make_sheets.py` writes six demo sheets to `outputs/figures/`:
 
@@ -154,6 +155,16 @@ Functions in `src/` that every project made from this template can reuse.
 | Same filter, overlap of 1 pixel | reference | 104 pixels differ |
 | Same filter, overlap of 2 pixels (the filter radius) | reference | identical |
 | Polygons by class | 494 | 916 pieces before merging, 494 after, same area per class |
+
+`tests/test_cache.py` simplifies 81 land cover polygons (18,000 ha, 30 m staircase edges) with a 60 m tolerance:
+
+| Method | Vertices | Area change | Overlaps | Gaps | File |
+|---|---|---|---|---|---|
+| Source layer, all columns | 18,915 | | | | 448 KB GeoPackage |
+| `light_layer`, coverage simplification | 3,445 | 0.00 % | 0 ha | 0 ha | 29 KB GeoParquet |
+| Each polygon simplified on its own | 2,064 | +0.10 % | 178.7 ha | 160.5 ha | |
+
+The cache is rebuilt only when an input file or a parameter changes, which the same test checks.
 
 Run the checks with `python -m pytest tests`.
 
