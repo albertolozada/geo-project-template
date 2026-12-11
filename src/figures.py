@@ -12,7 +12,7 @@ escalas compartidas para que las figuras sean comparables entre si.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import geopandas as gpd
@@ -20,6 +20,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib_scalebar.scalebar import ScaleBar
 
+from .export import figsize, save_figure
 from .geo_checks import area_ha
 from .maps import _add_north_arrow, _to_projected
 
@@ -36,8 +37,8 @@ class SheetStyle:
     reference: str = "#8a948e"     # median of all units in the chart
     text: str = "#1f2a24"
     muted: str = "#5b6660"
-    title_size: int = 17
-    font_size: int = 10
+    title_size: float = 17
+    font_size: float = 10
     number_format: str = "{:,.1f}"
     extra: dict = field(default_factory=dict)
 
@@ -192,12 +193,24 @@ def make_sheets(
     period_col: str = "period",
     value_col: str = "value",
     style: SheetStyle | None = None,
+    use: str | None = None,
+    width_mm: float | str | None = None,
 ) -> list[Path]:
     """Write one PNG per unit, all with the same layout and shared limits.
 
+    ``width_mm`` (mm or a key of ``src.export.WIDTH_MM``) draws the sheets at
+    their final width, with fonts scaled down to no less than 7 pt, and ``use``
+    saves them at the DPI of their destination (``src.export.DPI``). Without
+    them, ``style.figsize`` and ``style.dpi`` are used.
     Returns the list of files written, in the order of ``units``.
     """
     style = style or SheetStyle()
+    if width_mm is not None:
+        size = figsize(width_mm, aspect=style.figsize[1] / style.figsize[0])
+        scale = size[0] / style.figsize[0]
+        style = replace(style, figsize=size,
+                        font_size=max(7.0, round(style.font_size * scale, 1)),
+                        title_size=max(9.0, round(style.title_size * scale, 1)))
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     missing = set(units[key]) - set(values[key])
@@ -210,7 +223,10 @@ def make_sheets(
                          source=source, ylim=ylim, period_col=period_col,
                          value_col=value_col, style=style)
         path = out_dir / f"sheet_{_slug(unit_id)}.png"
-        fig.savefig(path, dpi=style.dpi, facecolor="white")
+        if use:
+            save_figure(fig, path, use=use)
+        else:
+            fig.savefig(path, dpi=style.dpi, facecolor="white")
         plt.close(fig)
         written.append(path)
     return written

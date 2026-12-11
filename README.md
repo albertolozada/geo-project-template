@@ -109,8 +109,9 @@ To draw only the location map, without Jupyter: `python examples/make_location_m
 ├── data/            raw and processed data (not versioned, see data/README.md)
 ├── examples/        small scripts that run without Jupyter (location map, figure sheets, report)
 ├── notebooks/       analysis notebooks, numbered in execution order
+├── docs/            template guides (export resolution) and example images
 ├── outputs/maps/    maps and figures used in this README
-├── src/             reusable functions (CRS checks, location map, figure sheets, PDF report)
+├── src/             reusable functions (CRS checks, location map, figure sheets, PDF report, export)
 └── environment.yml  Python environment
 ```
 
@@ -133,6 +134,7 @@ Functions in `src/` that every project made from this template can reuse.
 | `maps.py` | `plot_aoi_map` | Location map over a web basemap with scale bar, north arrow, CRS and attribution |
 | `figures.py` | `make_sheets`, `unit_sheet` | One figure per stratum or period with a fixed layout: map with locator, key figures and the value over the periods against the median of all units |
 | `report.py` | `build_report` | PDF report from a list of blocks (heading, text, figure, table, page break) with the same header, footer, fonts and "Page X of Y" numbering in every project; table rows can be highlighted, for example those that failed a check |
+| `export.py` | `figsize`, `save_figure`, `pixels` | Draw a figure at its final width in mm and save it at the DPI of its destination (print 300, report 200, web 110, email 96), so labels keep their size on paper; see [docs/export.md](docs/export.md) |
 
 `make_sheets` gives every sheet the same chart limits and the same colours, so two sheets can be compared side by side. `python examples/make_sheets.py` writes six demo sheets to `outputs/figures/`:
 
